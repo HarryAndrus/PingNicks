@@ -49,6 +49,19 @@ For example, `"{nick} ({name})"` shows `girlscout (dr4nkalt1)`, which is handy w
 | `pingMods` | `["cosmicpings","cosmic","minecoin"]` | Text used to recognise the ping mod by its class names or jar file name. |
 | `debug` | `false` | Writes to the game log which mod drew a nicknamed name. Use it if the pings stop being swapped. |
 
+### Instant pings (Cosmic Official Modpack)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `instantPings` | `true` | Removes the wait between Team Pings. |
+
+Normally every ping press sends `/chat a` and waits for the server to answer
+`New Active Chat Channel: Alliance` before the ping goes out, so pressing fast drops pings.
+With `instantPings` on, the first ping works as usual. After that, every press sends its ping
+straight away, because alliance chat is already active. If the server reports any other chat channel,
+or you change world or disconnect, the next ping switches back to alliance chat first, so pings never
+go to public chat. The server's own chat cooldown still applies.
+
 Matching ignores capital letters and only matches whole names: `alt1` will not match inside `dr4nkalt1` or `alt12`.
 
 ## Building the jar (no setup needed)

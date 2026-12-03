@@ -39,6 +39,8 @@ public final class NickConfig {
     private static List<String> pingMods = new ArrayList<>(DEFAULT_PING_MODS);
     /** Logs which mods draw a nickname-matched name, to help set pingMods. */
     private static boolean debug = false;
+    /** Skip the "/chat a" round trip on Cosmic pings once alliance chat is already active. */
+    private static boolean instantPings = true;
 
     private static long lastModified = -1;
     private static long lastCheck = 0;
@@ -61,6 +63,7 @@ public final class NickConfig {
             pingsOnly = !root.has("pingsOnly") || root.get("pingsOnly").getAsBoolean();
             alsoInChat = root.has("alsoInChat") && root.get("alsoInChat").getAsBoolean();
             debug = root.has("debug") && root.get("debug").getAsBoolean();
+            instantPings = !root.has("instantPings") || root.get("instantPings").getAsBoolean();
             pingMods = new ArrayList<>();
             if (root.has("pingMods")) {
                 for (com.google.gson.JsonElement el : root.getAsJsonArray("pingMods")) {
@@ -97,6 +100,7 @@ public final class NickConfig {
         pingMods.forEach(mods::add);
         root.add("pingMods", mods);
         root.addProperty("debug", debug);
+        root.addProperty("instantPings", instantPings);
         JsonObject map = new JsonObject();
         nicknames.forEach(map::addProperty);
         root.add("nicknames", map);
@@ -145,5 +149,6 @@ public final class NickConfig {
     public static boolean alsoInChat() { return alsoInChat; }
     public static List<String> pingMods() { return pingMods; }
     public static boolean debug() { return debug; }
+    public static boolean instantPings() { return instantPings; }
     public static Path file() { return FILE; }
 }
