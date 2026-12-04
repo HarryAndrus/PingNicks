@@ -1,5 +1,6 @@
 package dev.teamnicks.mixin;
 
+import dev.teamnicks.NickConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -15,7 +16,7 @@ import java.util.Objects;
 
 /**
  * Cosmic Official Modpack's ping list:
- *  - pings last 20 seconds instead of 2 minutes;
+ *  - pings last "pingSeconds" (default 20) instead of 2 minutes;
  *  - a new ping no longer deletes the same player's earlier ping, so spammed pings all show.
  *    Only an exact repeat (same player, world and block) is replaced, which stops your own
  *    ping showing twice when the server echoes it back.
@@ -23,10 +24,11 @@ import java.util.Objects;
 @Pseudo
 @Mixin(targets = "com.example.mymod.modules.pings.PingStore", remap = false)
 public abstract class CosmicPingStoreMixin {
-    /** The modpack removes pings after 120000 ms (2 minutes). Replace that with 20000 ms = 20 seconds. */
+    /** The modpack removes pings after 120000 ms (2 minutes). Use "pingSeconds" from teamnicknames.json instead (default 20). */
     @ModifyConstant(method = "lambda$tick$1", constant = @Constant(longValue = 120000L), remap = false, require = 0)
     private static long teamnicknames$pingLifetime(long modpackLifetimeMs) {
-        return 20_000L;
+        NickConfig.pollForChanges();
+        return NickConfig.pingSeconds() * 1000L;
     }
 
     /** Original rule: "remove the existing ping if it is from the same player". Narrow it to the same spot too. */

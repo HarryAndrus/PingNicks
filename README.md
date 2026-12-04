@@ -47,8 +47,9 @@ straight away, because alliance chat is already active. If the server reports an
 or you change world or disconnect, the next ping switches back to alliance chat first, so pings never
 go to public chat. The server's own chat cooldown still applies.
 
-Pings also last **20 seconds** (the modpack's own limit is 2 minutes), and spamming pings no longer
-deletes your previous ones: every ping stays on screen until its 20 seconds are up.
+Pings also last **20 seconds** by default (the modpack's own limit is 2 minutes). Change it in game with
+`/nicks pingtime <seconds>` (`/nicks pingtime` alone shows the current value), or set `pingSeconds` in the config file, and spamming pings no longer
+deletes your previous ones: every ping stays on screen until its time is up.
 
 Matching ignores capital letters and only matches whole names: `alt1` will not match inside `dr4nkalt1` or `alt12`.
 
