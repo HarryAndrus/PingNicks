@@ -9,33 +9,18 @@ CosmicPings draws its ping labels. Nametags, the tab list, the scoreboard and ch
 Nothing is sent to the server, and other mods still see the real names, so CosmicPings' own logic keeps working.
 Enemies never see your nicknames. They only see `dr4nkalt1`, `dr4nkalt2`, and so on.
 
-## Setting nicknames
+## Nicknames
 
-**In game** (this needs Fabric API installed. It is a client command and is never sent to the server):
+The nicknames are built into the mod and cannot be changed in game or from the config file:
 
-```
-/nicks add dr4nkalt1 girlscout
-/nicks remove dr4nkalt1
-/nicks list
-/nicks toggle      # quickly switch back to real names
-/nicks reload
-```
+| Player | Shows as |
+|---|---|
+| `girlscoutalt12` | `VoidMaster4051` |
+| `IRageCheat4FunXd` | `xPipy` |
+| `girlscoutalt0` | `DamageDoer` |
 
-**Or edit the file** `.minecraft/config/teamnicknames.json` (on Lunar, use the Lunar profile's `config` folder):
-
-```json
-{
-  "enabled": true,
-  "format": "{nick}",
-  "nicknames": {
-    "dr4nkalt1": "girlscout",
-    "dr4nkalt2": "boyscout"
-  }
-}
-```
-
-The file reloads by itself within about 1 second of being saved, so you don't need to restart.
-To give the whole team the same names, share this one file and have everyone drop it into their config folder.
+`/nicks` (or `/nicks list`) shows them. To change them, edit `lockedNicknames()` in `NickConfig.java` and rebuild.
+Other settings still live in `.minecraft/config/teamnicknames.json` (on Lunar, the Lunar profile's `config` folder).
 
 `format` sets how a swapped name is shown. `{nick}` is the nickname and `{name}` is the real name.
 For example, `"{nick} ({name})"` shows `girlscout (dr4nkalt1)`, which is handy while you're setting things up.
@@ -61,6 +46,9 @@ With `instantPings` on, the first ping works as usual. After that, every press s
 straight away, because alliance chat is already active. If the server reports any other chat channel,
 or you change world or disconnect, the next ping switches back to alliance chat first, so pings never
 go to public chat. The server's own chat cooldown still applies.
+
+Pings also last **20 seconds** (the modpack's own limit is 2 minutes), and spamming pings no longer
+deletes your previous ones: every ping stays on screen until its 20 seconds are up.
 
 Matching ignores capital letters and only matches whole names: `alt1` will not match inside `dr4nkalt1` or `alt12`.
 

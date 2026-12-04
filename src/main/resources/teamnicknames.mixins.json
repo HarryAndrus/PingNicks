@@ -6,7 +6,8 @@
   "client": [
     "ClientLanguageMixin",
     "StringSplitterMixin",
-    "CosmicTeamPingMixin"
+    "CosmicTeamPingMixin",
+    "CosmicPingStoreMixin"
   ],
   "injectors": {
     "defaultRequire": 1

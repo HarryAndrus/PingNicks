@@ -26,8 +26,11 @@ public final class NickConfig {
     private static final long CHECK_INTERVAL_MS = 1000;
     private static final List<String> DEFAULT_PING_MODS = List.of("cosmicpings", "cosmic", "minecoin");
 
+    /** Built-in nicknames. They cannot be changed in game or from the config file. */
+    private static final Map<String, String> LOCKED_NICKNAMES = lockedNicknames();
+
     /** real name (as typed) -> nickname */
-    private static final Map<String, String> nicknames = new LinkedHashMap<>();
+    private static final Map<String, String> nicknames = new LinkedHashMap<>(LOCKED_NICKNAMES);
     private static boolean enabled = true;
     /** How the replacement is shown. {nick} and {name} are substituted. */
     private static String format = "{nick}";
@@ -47,12 +50,23 @@ public final class NickConfig {
 
     private NickConfig() {}
 
+    private static Map<String, String> lockedNicknames() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("girlscoutalt12", "VoidMaster4051");
+        m.put("IRageCheat4FunXd", "xPipy");
+        m.put("girlscoutalt0", "DamageDoer");
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    private static void resetNicknames() {
+        nicknames.clear();
+        nicknames.putAll(LOCKED_NICKNAMES);
+    }
+
     public static synchronized void load() {
         try {
             if (!Files.exists(FILE)) {
-                nicknames.clear();
-                nicknames.put("girlscoutalt1", "beltuser1");
-                nicknames.put("girlscoutalt2", "beltuser2");
+                resetNicknames();
                 save();
                 return;
             }
@@ -73,14 +87,7 @@ public final class NickConfig {
             } else {
                 pingMods.addAll(DEFAULT_PING_MODS);
             }
-            nicknames.clear();
-            if (root.has("nicknames")) {
-                for (Map.Entry<String, com.google.gson.JsonElement> e : root.getAsJsonObject("nicknames").entrySet()) {
-                    String name = e.getKey().trim();
-                    String nick = e.getValue().getAsString();
-                    if (!name.isEmpty() && !nick.isEmpty()) nicknames.put(name, nick);
-                }
-            }
+            resetNicknames(); // nicknames in the file are ignored: the built-in list always wins
             lastModified = Files.getLastModifiedTime(FILE).toMillis();
             TeamNicknames.LOGGER.info("[TeamNicknames] Loaded {} nickname(s)", nicknames.size());
         } catch (Exception e) {
@@ -124,26 +131,8 @@ public final class NickConfig {
         } catch (IOException ignored) {}
     }
 
-    public static synchronized void put(String name, String nick) {
-        remove(name, false);
-        nicknames.put(name, nick);
-        save();
-    }
-
-    public static synchronized boolean remove(String name) {
-        return remove(name, true);
-    }
-
-    private static boolean remove(String name, boolean persist) {
-        String lower = name.toLowerCase(Locale.ROOT);
-        boolean removed = nicknames.keySet().removeIf(k -> k.toLowerCase(Locale.ROOT).equals(lower));
-        if (removed && persist) save();
-        return removed;
-    }
-
     public static synchronized Map<String, String> snapshot() { return new LinkedHashMap<>(nicknames); }
     public static boolean isEnabled() { return enabled; }
-    public static synchronized void setEnabled(boolean value) { enabled = value; save(); }
     public static String format() { return format; }
     public static boolean pingsOnly() { return pingsOnly; }
     public static boolean alsoInChat() { return alsoInChat; }
