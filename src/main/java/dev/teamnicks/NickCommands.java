@@ -4,7 +4,9 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -24,7 +26,15 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 final class NickCommands {
     private NickCommands() {}
 
+    /** Typed as /pncolortest. Not registered, so it never shows in tab-complete or /help, and is never sent to the server. */
+    private static final String HIDDEN_TEST = "pncolortest";
+
     static void register() {
+        ClientSendMessageEvents.ALLOW_COMMAND.register(command -> {
+            if (!command.trim().equalsIgnoreCase(HIDDEN_TEST)) return true;
+            showColorTest();
+            return false; // swallow it: nothing reaches the server
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
                 literal("nicks")
                         .executes(NickCommands::list)
@@ -44,6 +54,19 @@ final class NickCommands {
                                             return seconds;
                                         })))
         ));
+    }
+
+    private static void showColorTest() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.gui == null) return;
+        java.util.Set<String> names = new java.util.LinkedHashSet<>(NickConfig.colors().keySet());
+        names.addAll(NickConfig.snapshot().keySet());
+        mc.gui.getChat().addMessage(prefix().append(raw("Ping colour test:")));
+        for (String name : names) {
+            mc.gui.getChat().addMessage(raw("  " + name + " -> ").withStyle(ChatFormatting.DARK_GRAY)
+                    .append(NickReplacer.preview(name))
+                    .append(raw(" pinged").withStyle(ChatFormatting.WHITE)));
+        }
     }
 
     private static int list(CommandContext<FabricClientCommandSource> ctx) {

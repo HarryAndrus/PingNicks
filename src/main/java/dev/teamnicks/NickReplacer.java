@@ -30,6 +30,8 @@ public final class NickReplacer {
     private static final Map<String, String> cache = new ConcurrentHashMap<>();
     private static volatile Pattern pattern = null;
     private static volatile Map<String, String> lookup = Map.of();
+    /** lower-case real name -> RGB colour for players whose ping name is recoloured */
+    private static volatile Map<String, Integer> colorLookup = Map.of();
 
     /** Per-class answer to "does this class belong to the ping mod?" */
     private static final Map<Class<?>, Boolean> pingClassCache = new ConcurrentHashMap<>();
@@ -42,26 +44,36 @@ public final class NickReplacer {
 
     static void rebuild() {
         Map<String, String> snapshot = NickConfig.snapshot();
+        Map<String, Integer> colors = NickConfig.colors();
         cache.clear();
         pingClassCache.clear();
-        if (snapshot.isEmpty()) {
+        Set<String> names = new LinkedHashSet<>(snapshot.keySet());
+        names.addAll(colors.keySet());
+        if (names.isEmpty()) {
             pattern = null;
             lookup = Map.of();
+            colorLookup = Map.of();
             return;
         }
         Map<String, String> newLookup = new HashMap<>();
-        List<String> names = new ArrayList<>(snapshot.keySet());
+        Map<String, Integer> newColors = new HashMap<>();
+        List<String> sorted = new ArrayList<>(names);
         // Longest first so "alt10" wins over "alt1".
-        names.sort(Comparator.comparingInt(String::length).reversed());
+        sorted.sort(Comparator.comparingInt(String::length).reversed());
         StringBuilder alternation = new StringBuilder();
         String fmt = NickConfig.format();
-        for (String name : names) {
+        for (String name : sorted) {
             if (alternation.length() > 0) alternation.append('|');
             alternation.append(Pattern.quote(name));
-            String shown = fmt.replace("{nick}", snapshot.get(name)).replace("{name}", name);
-            newLookup.put(name.toLowerCase(Locale.ROOT), shown);
+            String nick = snapshot.get(name);
+            String shown = nick == null ? name : fmt.replace("{nick}", nick).replace("{name}", name);
+            String key = name.toLowerCase(Locale.ROOT);
+            newLookup.put(key, shown);
+            Integer color = colors.get(name);
+            if (color != null) newColors.put(key, color);
         }
         lookup = newLookup;
+        colorLookup = newColors;
         // Whole-name matches only: "alt1" must not hit "dr4nkalt1" or "alt12".
         pattern = Pattern.compile("(?<![A-Za-z0-9_])(?:" + alternation + ")(?![A-Za-z0-9_])", Pattern.CASE_INSENSITIVE);
     }
@@ -169,19 +181,47 @@ public final class NickReplacer {
     /** Returns the same object when nothing needs changing, so untouched text costs almost nothing. */
     public static FormattedText apply(FormattedText text) {
         if (text == null || !active()) return text;
+        Pattern p = pattern;
 
         Optional<Object> hit = text.visit((style, part) -> {
-            if (!isRaw(style) && !replace(part).equals(part)) return Optional.of(STOP);
+            if (!isRaw(style) && p.matcher(part).find()) return Optional.of(STOP);
             return Optional.empty();
         }, Style.EMPTY);
         if (hit.isEmpty() || !allowedHere()) return text;
 
         MutableComponent out = Component.empty();
         text.visit((style, part) -> {
-            out.append(Component.literal(isRaw(style) ? part : replace(part)).setStyle(style));
+            if (isRaw(style)) out.append(Component.literal(part).setStyle(style));
+            else appendSwapped(out, part, style, p);
             return Optional.empty();
         }, Style.EMPTY);
         return out;
+    }
+
+    /** Appends {@code part} with every matched name swapped for its nickname and, if set, its colour. */
+    private static void appendSwapped(MutableComponent out, String part, Style style, Pattern p) {
+        Map<String, String> lk = lookup;
+        Map<String, Integer> colors = colorLookup;
+        Matcher m = p.matcher(part);
+        int last = 0;
+        while (m.find()) {
+            if (m.start() > last) out.append(Component.literal(part.substring(last, m.start())).setStyle(style));
+            String key = m.group().toLowerCase(Locale.ROOT);
+            Integer color = colors.get(key);
+            out.append(Component.literal(lk.getOrDefault(key, m.group()))
+                    .setStyle(color == null ? style : style.withColor(color)));
+            last = m.end();
+        }
+        if (last < part.length()) out.append(Component.literal(part.substring(last)).setStyle(style));
+    }
+
+    /** How a player's name looks in a ping: nickname and colour applied. Used by the test command. */
+    public static MutableComponent preview(String name) {
+        String key = name.toLowerCase(Locale.ROOT);
+        String shown = lookup.getOrDefault(key, name);
+        Integer color = colorLookup.get(key);
+        Style style = Style.EMPTY.withInsertion(RAW_MARKER);
+        return Component.literal(shown).setStyle(color == null ? style : style.withColor(color));
     }
 
     /** Plain-string version, used for width measuring of text the ping mod draws. */

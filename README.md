@@ -19,7 +19,14 @@ The nicknames are built into the mod and cannot be changed in game or from the c
 | `IRageCheat4FunXd` | `xPipy` |
 | `girlscoutalt0` | `DamageDoer` |
 
-`/nicks` (or `/nicks list`) shows them. To change them, edit `lockedNicknames()` in `NickConfig.java` and rebuild.
+These players' names are recoloured in pings (also locked):
+
+| Player | Name colour |
+|---|---|
+| `girlscoutalt4` | blue |
+| `girlscoutalt3` | yellow |
+
+`/nicks` (or `/nicks list`) shows the nicknames. To change them, edit `lockedNicknames()` in `NickConfig.java` and rebuild.
 Other settings still live in `.minecraft/config/teamnicknames.json` (on Lunar, the Lunar profile's `config` folder).
 
 `format` sets how a swapped name is shown. `{nick}` is the nickname and `{name}` is the real name.

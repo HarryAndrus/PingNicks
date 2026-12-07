@@ -29,6 +29,9 @@ public final class NickConfig {
     /** Built-in nicknames. They cannot be changed in game or from the config file. */
     private static final Map<String, String> LOCKED_NICKNAMES = lockedNicknames();
 
+    /** Built-in name colours for pings (RGB). Locked like the nicknames. */
+    private static final Map<String, Integer> LOCKED_COLORS = lockedColors();
+
     /** real name (as typed) -> nickname */
     private static final Map<String, String> nicknames = new LinkedHashMap<>(LOCKED_NICKNAMES);
     private static boolean enabled = true;
@@ -57,6 +60,13 @@ public final class NickConfig {
         m.put("girlscoutalt12", "VoidMaster4051");
         m.put("IRageCheat4FunXd", "xPipy");
         m.put("girlscoutalt0", "DamageDoer");
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    private static Map<String, Integer> lockedColors() {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        m.put("girlscoutalt4", 0x5555FF); // blue
+        m.put("girlscoutalt3", 0xFFFF55); // yellow
         return java.util.Collections.unmodifiableMap(m);
     }
 
@@ -136,6 +146,8 @@ public final class NickConfig {
     }
 
     public static synchronized Map<String, String> snapshot() { return new LinkedHashMap<>(nicknames); }
+    /** real name -> RGB colour for that player's name in pings. */
+    public static Map<String, Integer> colors() { return LOCKED_COLORS; }
     public static boolean isEnabled() { return enabled; }
     public static String format() { return format; }
     public static boolean pingsOnly() { return pingsOnly; }
