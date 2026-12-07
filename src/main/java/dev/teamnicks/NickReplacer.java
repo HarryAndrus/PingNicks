@@ -120,6 +120,8 @@ public final class NickReplacer {
         if (needles.isEmpty()) return false;
         String className = c.getName().toLowerCase(Locale.ROOT);
         if (className.startsWith("dev.teamnicks.")) return false;
+        // CosmicPings 6.x is obfuscated: its drawing code lives in the bare "cp" package.
+        if (className.startsWith("cp.")) return true;
         for (String n : needles) if (className.contains(n)) return true;
         String jar = jarName(c);
         if (jar != null) for (String n : needles) if (jar.contains(n)) return true;
