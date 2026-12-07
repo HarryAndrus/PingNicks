@@ -59,14 +59,19 @@ final class NickCommands {
     private static void showColorTest() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui == null) return;
-        java.util.Set<String> names = new java.util.LinkedHashSet<>(NickConfig.colors().keySet());
-        names.addAll(NickConfig.snapshot().keySet());
+        java.util.Set<String> unique = new java.util.LinkedHashSet<>(NickConfig.colors().keySet());
+        unique.addAll(NickConfig.snapshot().keySet());
+        java.util.List<String> names = new java.util.ArrayList<>(unique);
         mc.gui.getChat().addMessage(prefix().append(raw("Ping colour test:")));
         for (String name : names) {
             mc.gui.getChat().addMessage(raw("  " + name + " -> ").withStyle(ChatFormatting.DARK_GRAY)
                     .append(NickReplacer.preview(name))
                     .append(raw(" pinged").withStyle(ChatFormatting.WHITE)));
         }
+        int spawned = CosmicPingsTest.spawn(names);
+        mc.gui.getChat().addMessage(prefix().append(raw(spawned >= 0
+                ? "Placed " + spawned + " test ping(s) in front of you (only you can see them)"
+                : "Could not place test pings: CosmicPings 6.1 not found")));
     }
 
     private static int list(CommandContext<FabricClientCommandSource> ctx) {

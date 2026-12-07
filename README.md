@@ -23,8 +23,8 @@ These players' names are recoloured in pings (also locked):
 
 | Player | Name colour |
 |---|---|
-| `girlscoutalt4` | blue |
-| `girlscoutalt3` | yellow |
+| `girlscoutalt4` | bright blue (`#1E90FF`) |
+| `girlscoutalt3` | yellow (`#FFFF00`) |
 
 `/nicks` (or `/nicks list`) shows the nicknames. To change them, edit `lockedNicknames()` in `NickConfig.java` and rebuild.
 Other settings still live in `.minecraft/config/teamnicknames.json` (on Lunar, the Lunar profile's `config` folder).

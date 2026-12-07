@@ -65,8 +65,8 @@ public final class NickConfig {
 
     private static Map<String, Integer> lockedColors() {
         Map<String, Integer> m = new LinkedHashMap<>();
-        m.put("girlscoutalt4", 0x5555FF); // blue
-        m.put("girlscoutalt3", 0xFFFF55); // yellow
+        m.put("girlscoutalt4", 0x1E90FF); // bright blue: pure 0000FF is too dark to read
+        m.put("girlscoutalt3", 0xFFFF00); // pure yellow
         return java.util.Collections.unmodifiableMap(m);
     }
 
