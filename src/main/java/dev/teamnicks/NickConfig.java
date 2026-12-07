@@ -26,7 +26,7 @@ public final class NickConfig {
     private static final long CHECK_INTERVAL_MS = 1000;
     private static final List<String> DEFAULT_PING_MODS = List.of("cosmicpings", "cosmic", "minecoin");
 
-    /** Built-in nicknames. They cannot be changed in game or from the config file. */
+    /** Built-in nicknames. They always apply and override the config file; nothing can change them in game. */
     private static final Map<String, String> LOCKED_NICKNAMES = lockedNicknames();
 
     /** Built-in name colours for pings (RGB). Locked like the nicknames. */
@@ -70,6 +70,17 @@ public final class NickConfig {
         return java.util.Collections.unmodifiableMap(m);
     }
 
+    /** File nicknames plus the built-in ones. A built-in name replaces a file entry for the same player (any case). */
+    private static void mergeNicknames(Map<String, String> fromFile) {
+        nicknames.clear();
+        nicknames.putAll(fromFile);
+        for (String locked : LOCKED_NICKNAMES.keySet()) {
+            String lower = locked.toLowerCase(Locale.ROOT);
+            nicknames.keySet().removeIf(k -> k.toLowerCase(Locale.ROOT).equals(lower));
+        }
+        nicknames.putAll(LOCKED_NICKNAMES);
+    }
+
     private static void resetNicknames() {
         nicknames.clear();
         nicknames.putAll(LOCKED_NICKNAMES);
@@ -100,7 +111,16 @@ public final class NickConfig {
             } else {
                 pingMods.addAll(DEFAULT_PING_MODS);
             }
-            resetNicknames(); // nicknames in the file are ignored: the built-in list always wins
+            // Nicknames from the file, then the built-in ones on top (built-in always wins).
+            Map<String, String> fromFile = new LinkedHashMap<>();
+            if (root.has("nicknames")) {
+                for (Map.Entry<String, com.google.gson.JsonElement> e : root.getAsJsonObject("nicknames").entrySet()) {
+                    String name = e.getKey().trim();
+                    String nick = e.getValue().getAsString();
+                    if (!name.isEmpty() && !nick.isEmpty()) fromFile.put(name, nick);
+                }
+            }
+            mergeNicknames(fromFile);
             lastModified = Files.getLastModifiedTime(FILE).toMillis();
             TeamNicknames.LOGGER.info("[TeamNicknames] Loaded {} nickname(s)", nicknames.size());
         } catch (Exception e) {

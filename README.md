@@ -11,7 +11,8 @@ Enemies never see your nicknames. They only see `dr4nkalt1`, `dr4nkalt2`, and so
 
 ## Nicknames
 
-The nicknames are built into the mod and cannot be changed in game or from the config file:
+Nicknames come from the `nicknames` section of `teamnicknames.json`, plus these built-in ones,
+which always apply and override the file. Nicknames cannot be changed in game:
 
 | Player | Shows as |
 |---|---|
