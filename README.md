@@ -19,7 +19,7 @@ The nicknames are built into the mod and cannot be changed in game or from the c
 | `IRageCheat4FunXd` | `xPipy` |
 | `girlscoutalt0` | `DamageDoer` |
 
-These players' names are recoloured in pings (also locked):
+These players' names and ping beams are recoloured in CosmicPings (also locked):
 
 | Player | Name colour |
 |---|---|
