@@ -26,7 +26,10 @@ public final class NickConfig {
     private static final long CHECK_INTERVAL_MS = 1000;
     private static final List<String> DEFAULT_PING_MODS = List.of("cosmicpings", "cosmic", "minecoin");
 
-    /** Built-in nicknames. They always apply and override the config file; nothing can change them in game. */
+    /**
+     * The nickname list. Built into the mod: the "nicknames" in teamnicknames.json are ignored, so an old
+     * or shared config can never add, change or bring back a name. Nothing can change them in game.
+     */
     private static final Map<String, String> LOCKED_NICKNAMES = lockedNicknames();
 
     /** Built-in name colours for pings (RGB). Locked like the nicknames. */
@@ -57,9 +60,20 @@ public final class NickConfig {
 
     private static Map<String, String> lockedNicknames() {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("girlscoutalt12", "VoidMaster4051");
-        m.put("IRageCheat4FunXd", "xPipy");
+        m.put("girlscoutalt", "Virm");
         m.put("girlscoutalt0", "DamageDoer");
+        m.put("girlscoutalt1", "SofusJørgensen");
+        m.put("girlscoutalt2", "PayPalDeals");
+        m.put("girlscoutalt3", "Destined2Win");
+        m.put("girlscoutalt4", "4ktGabe");
+        m.put("girlscoutalt6", "VerifiedUsr");
+        m.put("girlscoutalt7", "LightGreyPanda");
+        m.put("girlscoutalt8", "G0Getter");
+        m.put("girlscoutalt9", "Dr4nk");
+        m.put("girlscoutalt10", "PottingUp");
+        m.put("girlscoutalt12", "VoidMaster4051");
+        m.put("chokeslammer", "Malen");
+        m.put("IRageCheat4FunXd", "xPipy");
         return java.util.Collections.unmodifiableMap(m);
     }
 
@@ -68,17 +82,6 @@ public final class NickConfig {
         m.put("girlscoutalt4", 0x1E90FF); // bright blue: pure 0000FF is too dark to read
         m.put("girlscoutalt3", 0xFFFF00); // pure yellow
         return java.util.Collections.unmodifiableMap(m);
-    }
-
-    /** File nicknames plus the built-in ones. A built-in name replaces a file entry for the same player (any case). */
-    private static void mergeNicknames(Map<String, String> fromFile) {
-        nicknames.clear();
-        nicknames.putAll(fromFile);
-        for (String locked : LOCKED_NICKNAMES.keySet()) {
-            String lower = locked.toLowerCase(Locale.ROOT);
-            nicknames.keySet().removeIf(k -> k.toLowerCase(Locale.ROOT).equals(lower));
-        }
-        nicknames.putAll(LOCKED_NICKNAMES);
     }
 
     private static void resetNicknames() {
@@ -111,16 +114,11 @@ public final class NickConfig {
             } else {
                 pingMods.addAll(DEFAULT_PING_MODS);
             }
-            // Nicknames from the file, then the built-in ones on top (built-in always wins).
-            Map<String, String> fromFile = new LinkedHashMap<>();
+            // Nicknames are built in; whatever an older config lists is ignored.
+            resetNicknames();
             if (root.has("nicknames")) {
-                for (Map.Entry<String, com.google.gson.JsonElement> e : root.getAsJsonObject("nicknames").entrySet()) {
-                    String name = e.getKey().trim();
-                    String nick = e.getValue().getAsString();
-                    if (!name.isEmpty() && !nick.isEmpty()) fromFile.put(name, nick);
-                }
+                TeamNicknames.LOGGER.info("[TeamNicknames] Ignoring \"nicknames\" in {}: nicknames are built into the mod", FILE.getFileName());
             }
-            mergeNicknames(fromFile);
             lastModified = Files.getLastModifiedTime(FILE).toMillis();
             TeamNicknames.LOGGER.info("[TeamNicknames] Loaded {} nickname(s)", nicknames.size());
         } catch (Exception e) {

@@ -11,14 +11,25 @@ Enemies never see your nicknames. They only see `dr4nkalt1`, `dr4nkalt2`, and so
 
 ## Nicknames
 
-Nicknames come from the `nicknames` section of `teamnicknames.json`, plus these built-in ones,
-which always apply and override the file. Nicknames cannot be changed in game:
+Nicknames are built into the mod. The `nicknames` section of `teamnicknames.json` is ignored, so an old
+or shared config can't add, change or bring back a name. Nicknames cannot be changed in game:
 
 | Player | Shows as |
 |---|---|
-| `girlscoutalt12` | `VoidMaster4051` |
-| `IRageCheat4FunXd` | `xPipy` |
+| `girlscoutalt` | `Virm` |
 | `girlscoutalt0` | `DamageDoer` |
+| `girlscoutalt1` | `SofusJørgensen` |
+| `girlscoutalt2` | `PayPalDeals` |
+| `girlscoutalt3` | `Destined2Win` |
+| `girlscoutalt4` | `4ktGabe` |
+| `girlscoutalt6` | `VerifiedUsr` |
+| `girlscoutalt7` | `LightGreyPanda` |
+| `girlscoutalt8` | `G0Getter` |
+| `girlscoutalt9` | `Dr4nk` |
+| `girlscoutalt10` | `PottingUp` |
+| `girlscoutalt12` | `VoidMaster4051` |
+| `chokeslammer` | `Malen` |
+| `IRageCheat4FunXd` | `xPipy` |
 
 These players' names and ping beams are recoloured in CosmicPings (also locked):
 
